@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Usuários</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        .resultado {
+            display: none;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .resultado.show {
+            display: block;
+        }
+        
+        .resultado.erro {
+            border-left-color: #e74c3c;
+            background: #ffe6e6;
+        }
+        
+        .resultado h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .dados {
+            display: grid;
+            gap: 10px;
+        }
+        
+        .campo {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .campo label {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .campo span {
+            color: #333;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👤 Consulta de Usuários</h1>
+        
+        <div class="form-group">
+            <input 
+                type="number" 
+                id="usuarioId" 
+                placeholder="Digite o ID do usuário..."
+                min="1"
+            >
+            <button onclick="buscarUsuario()">Buscar</button>
+        </div>
+        
+        <div id="resultado" class="resultado">
+            <h2 id="resultadoTitulo"></h2>
+            <div id="conteudoResultado"></div>
+        </div>
+    </div>
+    
+    <script>
+        function buscarUsuario() {
+            const id = document.getElementById('usuarioId').value;
+            const resultadoDiv = document.getElementById('resultado');
+            const conteudoDiv = document.getElementById('conteudoResultado');
+            const tituloDiv = document.getElementById('resultadoTitulo');
+            
+            if (!id) {
+                tituloDiv.textContent = '⚠️ Campo obrigatório';
+                conteudoDiv.innerHTML = 'Por favor, digite um ID de usuário.';
+                resultadoDiv.classList.add('show', 'erro');
+                return;
+            }
+            
+            tituloDiv.textContent = 'Carregando...';
+            conteudoDiv.innerHTML = '<div class="loading">⏳ Buscando...</div>';
+            resultadoDiv.classList.add('show');
+            resultadoDiv.classList.remove('erro');
+            
+            fetch(`/usuarios/${id}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    tituloDiv.textContent = '✅ Usuário Encontrado';
+                    resultadoDiv.classList.remove('erro');
+                    
+                    let html = '<div class="dados">';
+                    for (const [chave, valor] of Object.entries(data)) {
+                        const chaveFormatada = chave.replace(/_/g, ' ').toUpperCase();
+                        html += `
+                            <div class="campo">
+                                <label>${chaveFormatada}:</label>
+                                <span>${valor}</span>
+                            </div>
+                        `;
+                    }
+                    html += '</div>';
+                    conteudoDiv.innerHTML = html;
+                })
+                .catch(error => {
+                    tituloDiv.textContent = '❌ Erro ao buscar';
+                    conteudoDiv.innerHTML = `<p>${error.message}</p>`;
+                    resultadoDiv.classList.add('erro');
+                });
+        }
+        
+        document.getElementById('usuarioId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                buscarUsuario();
+            }
+        });
+    </script>
+</body>
+</html>

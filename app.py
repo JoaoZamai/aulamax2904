@@ -1,7 +1,7 @@
-from repository.usuario_repository import UsuarioRepository
-from service.usuario_service import UsuarioService
-from controller.usuario_controller import UsuarioController
-from view.usuario_view_web import UsuarioViewWeb
+from Case_2_Aula2904.repository.usuario_repository import UsuarioRepository
+from Case_2_Aula2904.service.usuario_service import UsuarioService
+from Case_2_Aula2904.controller.usuario_controller import UsuarioController
+from usuario_view_web import UsuarioViewWeb
 
 
 def main():
